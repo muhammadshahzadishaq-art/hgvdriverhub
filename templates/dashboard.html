@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Compliance Co-Pilot - HGV Fleet Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .urgent-action {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .urgent-action.critical {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .urgent-action.high {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .urgent-action h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .urgent-action p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .risk-status {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .risk-item {
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 100px;
+        }
+
+        .risk-item.green {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .risk-item.amber {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+
+        .risk-item.red {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        .risk-item .number {
+            font-size: 36px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .risk-item .label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .alert-section {
+            margin-bottom: 20px;
+        }
+
+        .alert-section h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .alert-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .alert-item.critical {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .alert-item.high {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .alert-item.medium {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+        }
+
+        .alert-item strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .alert-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-box .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-box .label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-red {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-amber {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-green {
+            background: #28a745;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚛 AI Compliance Co-Pilot Dashboard</h1>
+            <p>HGV Fleet Management System - Real-time Compliance Monitoring</p>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="stats-bar">
+            <div class="stat-box">
+                <div class="value">{{ data.total_vehicles }}</div>
+                <div class="label">Total Vehicles</div>
+            </div>
+            <div class="stat-box">
+                <div class="value">{{ data.total_drivers }}</div>
+                <div class="label">Total Drivers</div>
+            </div>
+            <div class="stat-box">
+                <div class="value">{{ data.top_urgent_actions|length }}</div>
+                <div class="label">Urgent Actions Needed</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Top 3 Urgent Actions -->
+            <div class="card full-width">
+                <h2>⚠️ Top 3 Urgent Actions</h2>
+                {% if data.top_urgent_actions %}
+                    {% for action in data.top_urgent_actions %}
+                    <div class="urgent-action {{ action.urgency }}">
+                        <h3>{{ action.category }}: {{ action.item }} 
+                            <span class="badge badge-{{ 'red' if action.urgency == 'critical' else 'amber' }}">
+                                {{ action.urgency|upper }}
+                            </span>
+                        </h3>
+                        <p>{{ action.action }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="urgent-action" style="background: #d4edda; border-left-color: #28a745;">
+                        <p>✅ No urgent actions required! All vehicles and drivers are compliant.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Vehicle Risk Status -->
+            <div class="card">
+                <h2>🚗 Vehicle Risk Status</h2>
+                <div class="risk-status">
+                    <div class="risk-item green">
+                        <span class="number">{{ data.vehicle_risk_summary.Green }}</span>
+                        <div class="label">Green</div>
+                    </div>
+                    <div class="risk-item amber">
+                        <span class="number">{{ data.vehicle_risk_summary.Amber }}</span>
+                        <div class="label">Amber</div>
+                    </div>
+                    <div class="risk-item red">
+                        <span class="number">{{ data.vehicle_risk_summary.Red }}</span>
+                        <div class="label">Red</div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; color: #666; font-size: 13px;">
+                    <strong>Green:</strong> Compliant<br>
+                    <strong>Amber:</strong> Action needed within 30 days<br>
+                    <strong>Red:</strong> Immediate action required
+                </p>
+            </div>
+
+            <!-- Driver Risk Status -->
+            <div class="card">
+                <h2>👨‍✈️ Driver Risk Status</h2>
+                <div class="risk-status">
+                    <div class="risk-item green">
+                        <span class="number">{{ data.driver_risk_summary.Green }}</span>
+                        <div class="label">Green</div>
+                    </div>
+                    <div class="risk-item amber">
+                        <span class="number">{{ data.driver_risk_summary.Amber }}</span>
+                        <div class="label">Amber</div>
+                    </div>
+                    <div class="risk-item red">
+                        <span class="number">{{ data.driver_risk_summary.Red }}</span>
+                        <div class="label">Red</div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; color: #666; font-size: 13px;">
+                    Based on DQC expiry, license status, hours, and violations
+                </p>
+            </div>
+
+            <!-- Compliance Alerts -->
+            <div class="card full-width">
+                <h2>📋 Compliance Alerts</h2>
+                
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <!-- MOT Alerts -->
+                    <div class="alert-section">
+                        <h3>🔧 MOT Status</h3>
+                        {% if data.compliance_alerts.MOT %}
+                            {% for alert in data.compliance_alerts.MOT %}
+                            <div class="alert-item {{ alert.urgency }}">
+                                <strong>{{ alert.source }}</strong>
+                                <span>{{ alert.message }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #28a745;">✓ All vehicles have valid MOT</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tax Alerts -->
+                    <div class="alert-section">
+                        <h3>💷 Vehicle Tax</h3>
+                        {% if data.compliance_alerts.Tax %}
+                            {% for alert in data.compliance_alerts.Tax %}
+                            <div class="alert-item {{ alert.urgency }}">
+                                <strong>{{ alert.source }}</strong>
+                                <span>{{ alert.message }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #28a745;">✓ All vehicles are taxed</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Insurance Alerts -->
+                    <div class="alert-section">
+                        <h3>🛡️ Insurance</h3>
+                        {% if data.compliance_alerts.Insurance %}
+                            {% for alert in data.compliance_alerts.Insurance %}
+                            <div class="alert-item {{ alert.urgency }}">
+                                <strong>{{ alert.source }}</strong>
+                                <span>{{ alert.message }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #28a745;">✓ All vehicles are insured</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- DQC Alerts -->
+                    <div class="alert-section">
+                        <h3>📜 Driver DQC</h3>
+                        {% if data.compliance_alerts.DQC %}
+                            {% for alert in data.compliance_alerts.DQC %}
+                            <div class="alert-item {{ alert.urgency }}">
+                                <strong>{{ alert.source }}</strong>
+                                <span>{{ alert.message }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #28a745;">✓ All drivers have valid DQC</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Compliance Co-Pilot &copy; 2024 | HGV Fleet Management System</p>
+            <p style="font-size: 12px; margin-top: 10px;">Last updated: {{ data.generated_at }}</p>
+        </footer>
+    </div>
+</body>
+</html>
